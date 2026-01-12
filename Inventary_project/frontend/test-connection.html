@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Connection</title>
+</head>
+<body>
+    <h1>Testing API Connection</h1>
+    <button onclick="testConnection()">Test Connection</button>
+    <div id="result"></div>
+
+    <script src="js/api.js"></script>
+    <script>
+        async function testConnection() {
+            try {
+                console.log('Testing connection...');
+                const result = await api.checkConnection();
+                document.getElementById('result').innerHTML = 
+                    `Connection result: ${result}<br>API object: ${JSON.stringify(Object.keys(api))}`;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

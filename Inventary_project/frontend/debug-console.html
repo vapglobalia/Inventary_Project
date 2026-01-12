@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Console</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .console { background: #1e1e1e; color: #fff; padding: 20px; border-radius: 5px; font-family: monospace; }
+        .log { margin: 5px 0; padding: 5px; border-radius: 3px; }
+        .info { background: #007acc; }
+        .success { background: #28a745; }
+        .error { background: #dc3545; }
+        .warning { background: #ffc107; color: #000; }
+        button { padding: 10px 20px; margin: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Registration Debug Console</h1>
+    <button onclick="testRegistration()">Test Registration</button>
+    <button onclick="clearConsole()">Clear Console</button>
+    <div id="console" class="console"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8001';
+        
+        function log(message, type = 'info') {
+            const consoleDiv = document.getElementById('console');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log ${type}`;
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            consoleDiv.appendChild(logEntry);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('console').innerHTML = '';
+        }
+
+        async function testRegistration() {
+            const username = 'debuguser' + Date.now();
+            const password = 'password123';
+            const role = 'employee';
+            
+            log('Starting registration test...', 'info');
+            log(`Username: ${username}`, 'info');
+            log(`API URL: ${API_BASE_URL}/register`, 'info');
+            
+            try {
+                log('Sending fetch request...', 'info');
+                
+                const response = await fetch(`${API_BASE_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Origin': 'http://localhost:3000'
+                    },
+                    body: JSON.stringify({ username, password, role })
+                });
+                
+                log(`Response status: ${response.status}`, response.ok ? 'success' : 'warning');
+                log(`Response headers: ${JSON.stringify([...response.headers.entries()])}`, 'info');
+                
+                const data = await response.json();
+                log(`Response data: ${JSON.stringify(data)}`, response.ok ? 'success' : 'error');
+                
+                if (response.ok) {
+                    log('✅ Registration successful!', 'success');
+                } else {
+                    log(`❌ Registration failed: ${data.detail || 'Unknown error'}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`🚨 Network error: ${error.message}`, 'error');
+                log(`Error stack: ${error.stack}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>
